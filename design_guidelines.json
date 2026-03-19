@@ -1,0 +1,189 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "MedClone AI",
+      "tone": "Trustworthy, Efficient, Calming, Modern",
+      "description": "A hybrid medical app combining pharmacy, doctor booking, and AI health assistance with a clean, card-based UI."
+    },
+    "typography": {
+      "font_family": {
+        "headings": "System",
+        "body": "System",
+        "notes": "Use React Native default system fonts (San Francisco on iOS, Roboto on Android). Prioritize weight and size for hierarchy."
+      },
+      "scale": {
+        "h1": { "size": 32, "weight": "800", "lineHeight": 40, "tracking": -0.5 },
+        "h2": { "size": 24, "weight": "700", "lineHeight": 32, "tracking": -0.3 },
+        "h3": { "size": 20, "weight": "600", "lineHeight": 28 },
+        "body_lg": { "size": 18, "weight": "400", "lineHeight": 26 },
+        "body_md": { "size": 16, "weight": "400", "lineHeight": 24 },
+        "body_sm": { "size": 14, "weight": "400", "lineHeight": 20 },
+        "caption": { "size": 12, "weight": "500", "lineHeight": 16, "uppercase": true }
+      }
+    },
+    "colors": {
+      "background": {
+        "primary": "#F3F0F8",
+        "secondary": "#FFFFFF",
+        "tertiary": "#E8E0F0"
+      },
+      "text": {
+        "primary": "#1F2937",
+        "secondary": "#6B7280",
+        "tertiary": "#9CA3AF",
+        "inverse": "#FFFFFF"
+      },
+      "brand": {
+        "primary": "#7C3AED",
+        "primary_dark": "#6D28D9",
+        "secondary": "#10B981",
+        "accent": "#F59E0B"
+      },
+      "ui": {
+        "border": "#E5E7EB",
+        "input_bg": "#F3F4F6",
+        "success": "#10B981",
+        "error": "#EF4444",
+        "warning": "#F59E0B"
+      },
+      "navigation": {
+        "background": "#18181B",
+        "active_icon": "#E8E0F0",
+        "inactive_icon": "#71717A"
+      }
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 24,
+      "xl": 32,
+      "2xl": 48
+    },
+    "layout_patterns": {
+      "card": {
+        "style": {
+          "backgroundColor": "#FFFFFF",
+          "borderRadius": 16,
+          "padding": 16,
+          "shadowColor": "#000",
+          "shadowOffset": { "width": 0, "height": 2 },
+          "shadowOpacity": 0.05,
+          "shadowRadius": 8,
+          "elevation": 2
+        }
+      },
+      "container": {
+        "style": {
+          "flex": 1,
+          "backgroundColor": "#F3F0F8"
+        }
+      },
+      "safe_area": {
+        "style": {
+          "flex": 1,
+          "backgroundColor": "#F3F0F8"
+        }
+      }
+    },
+    "components": {
+      "Button": {
+        "variants": {
+          "primary": {
+            "backgroundColor": "#7C3AED",
+            "borderRadius": 9999,
+            "height": 56,
+            "justifyContent": "center",
+            "alignItems": "center",
+            "shadowColor": "#7C3AED",
+            "shadowOpacity": 0.3,
+            "shadowRadius": 8,
+            "elevation": 4
+          },
+          "secondary": {
+            "backgroundColor": "#EDE9FE",
+            "borderRadius": 9999,
+            "height": 56,
+            "justifyContent": "center",
+            "alignItems": "center"
+          },
+          "outline": {
+            "backgroundColor": "transparent",
+            "borderWidth": 1.5,
+            "borderColor": "#7C3AED",
+            "borderRadius": 9999,
+            "height": 56,
+            "justifyContent": "center",
+            "alignItems": "center"
+          }
+        }
+      },
+      "Input": {
+        "base": {
+          "backgroundColor": "#FFFFFF",
+          "borderRadius": 12,
+          "height": 52,
+          "paddingHorizontal": 16,
+          "borderWidth": 1,
+          "borderColor": "#E5E7EB",
+          "fontSize": 16,
+          "color": "#1F2937"
+        }
+      },
+      "Avatar": {
+        "sizes": {
+          "sm": 32,
+          "md": 48,
+          "lg": 64,
+          "xl": 96
+        }
+      }
+    },
+    "assets": {
+      "icons": {
+        "library": "@expo/vector-icons",
+        "preferred_set": "Ionicons",
+        "style": "outline",
+        "mapping": {
+          "home": "home-outline",
+          "pharmacy": "medkit-outline",
+          "doctors": "people-outline",
+          "records": "document-text-outline",
+          "profile": "person-outline",
+          "search": "search-outline",
+          "cart": "cart-outline",
+          "calendar": "calendar-outline",
+          "back": "chevron-back",
+          "voice": "mic-outline",
+          "bot": "chatbubble-ellipses-outline"
+        }
+      },
+      "images": {
+        "doctors": [
+          "https://images.unsplash.com/photo-1755189118414-14c8dacdb082?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBwb3J0cmFpdCUyMHByb2Zlc3Npb25hbCUyMHN0ZXRob3Njb3BlJTIwd2hpdGUlMjBjb2F0fGVufDB8fHx8MTc3Mzk0MjQ0MHww&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1758691461513-88a0aef72160?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwyfHxkb2N0b3IlMjBwb3J0cmFpdCUyMHByb2Zlc3Npb25hbCUyMHN0ZXRob3Njb3BlJTIwd2hpdGUlMjBjb2F0fGVufDB8fHx8MTc3Mzk0MjQ0MHww&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1758691463393-a2aa9900af8a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHw0fHxkb2N0b3IlMjBwb3J0cmFpdCUyMHByb2Zlc3Npb25hbCUyMHN0ZXRob3Njb3BlJTIwd2hpdGUlMjBjb2F0fGVufDB8fHx8MTc3Mzk0MjQ0MHww&ixlib=rb-4.1.0&q=85"
+        ],
+        "medicines": [
+          "https://images.unsplash.com/photo-1641561421178-db8542057811?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwxfHxtZWRpY2luZSUyMHBpbGxzJTIwYm90dGxlJTIwcGhhcm1hY3klMjBibGlzdGVyJTIwcGFjayUyMG1pbmltYWxpc3R8ZW58MHx8fHwxNzczOTQyNDQxfDA&ixlib=rb-4.1.0&q=85",
+          "https://images.unsplash.com/photo-1641561421189-a6bf2fd5ca10?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzN8MHwxfHNlYXJjaHwzfHxtZWRpY2luZSUyMHBpbGxzJTIwYm90dGxlJTIwcGhhcm1hY3klMjBibGlzdGVyJTIwcGFjayUyMG1pbmltYWxpc3R8ZW58MHx8fHwxNzczOTQyNDQxfDA&ixlib=rb-4.1.0&q=85"
+        ]
+      }
+    }
+  },
+  "instructions_to_main_agent": {
+    "framework": "React Native Expo",
+    "styling_engine": "StyleSheet",
+    "icons_library": "@expo/vector-icons",
+    "critical_rules": [
+      "DO NOT use HTML tags (div, span, img). Use View, Text, Image, TouchableOpacity, ScrollView, FlatList.",
+      "DO NOT use className or Tailwind CSS classes directly. Map the design system values to StyleSheet objects.",
+      "ENSURE all touch targets are at least 44x44 points.",
+      "USE SafeAreaView for all top-level screen containers.",
+      "IMPLEMENT the Dark Navigation Bar as requested: Background #18181B, Active Icon #E8E0F0.",
+      "USE the 'AskNursy' floating button on the bottom right of screens, z-index above content.",
+      "Card shadows on Android require 'elevation' property. On iOS use shadowColor/Offset/Opacity/Radius."
+    ],
+    "project_structure_context": "The project is located in /app/frontend. It is an Expo Router project. Use 'app' directory for routing."
+  }
+}
