@@ -13,8 +13,10 @@ const MENU_ITEMS = [
   { id: 'orders', icon: 'receipt-outline', title: 'Order History', color: '#7C3AED', route: '/order-history' },
   { id: 'wallet', icon: 'wallet-outline', title: 'My Wallet', color: '#10B981', route: '/wallet' },
   { id: 'addresses', icon: 'location-outline', title: 'My Addresses', color: '#EF4444', route: '/addresses' },
-  { id: 'records', icon: 'document-text-outline', title: 'Health Records', color: '#3B82F6', route: '' },
-  { id: 'prescriptions', icon: 'clipboard-outline', title: 'Prescriptions', color: '#F59E0B', route: '' },
+  { id: 'reminders', icon: 'alarm-outline', title: 'Medicine Reminders', color: '#F59E0B', route: '/medicine-reminders' },
+  { id: 'prescription', icon: 'camera-outline', title: 'Scan Prescription', color: '#3B82F6', route: '/prescription-scan' },
+  { id: 'records', icon: 'document-text-outline', title: 'Health Records', color: '#06B6D4', route: '' },
+  { id: 'notifications', icon: 'notifications-outline', title: 'Notifications', color: '#EC4899', route: '/notifications' },
   { id: 'help', icon: 'help-circle-outline', title: 'Help & Support', color: '#6B7280', route: '' },
   { id: 'logout', icon: 'log-out-outline', title: 'Logout', color: '#EF4444', route: 'logout' },
 ];
@@ -27,7 +29,7 @@ export default function ProfileScreen() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [userName, setUserName] = useState('Guest User');
-  const [userEmail, setUserEmail] = useState('guest@medclone.ai');
+  const [userEmail, setUserEmail] = useState('guest@qureflo.com');
 
   const fetchData = async () => {
     try {

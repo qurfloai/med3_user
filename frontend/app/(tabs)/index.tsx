@@ -16,12 +16,16 @@ const QUICK_ACCESS = [
   { id: '4', title: 'Health Records', icon: 'document-text', color: '#EF4444' },
   { id: '5', title: 'My Wallet', icon: 'wallet', color: '#3B82F6' },
   { id: '6', title: 'Appointments', icon: 'calendar', color: '#EC4899' },
+  { id: '7', title: 'Reminders', icon: 'alarm', color: '#06B6D4' },
+  { id: '8', title: 'Scan Rx', icon: 'camera', color: '#8B5CF6' },
 ];
 
 const MED_ICONS: Record<string, string> = {
   'Pain Relief': 'bandage', 'Antibiotics': 'shield-checkmark', 'Allergy': 'flower',
   'Digestive Health': 'nutrition', 'Diabetes': 'pulse', 'Vitamins': 'sunny', 'Heart Health': 'heart',
 };
+
+const CAT_COLORS = ['#7C3AED', '#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#EC4899', '#8B5CF6'];
 
 const TIPS = [
   { id: '1', title: 'Stay Hydrated', desc: 'Drink 8 glasses daily', icon: 'water' },
@@ -78,6 +82,20 @@ export default function HomeScreen() {
     fetch(`${BACKEND_URL}/api/sos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) }).catch(() => {});
   };
 
+  const handleQuickAccess = (id: string) => {
+    switch (id) {
+      case '1': router.push('/(tabs)/instamed'); break;
+      case '2': router.push('/(tabs)/doctors'); break;
+      case '3': router.push('/(tabs)/categories'); break;
+      case '4': router.push('/(tabs)/categories'); break;
+      case '5': router.push('/wallet'); break;
+      case '6': router.push('/(tabs)/appointments'); break;
+      case '7': router.push('/medicine-reminders'); break;
+      case '8': router.push('/prescription-scan'); break;
+      default: router.push('/(tabs)/categories');
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchData(); }} tintColor={COLORS.brandPrimary} />}>
@@ -104,7 +122,7 @@ export default function HomeScreen() {
             <TouchableOpacity testID="wallet-btn" style={styles.hIcon} onPress={() => router.push('/wallet')}>
               <Ionicons name="wallet-outline" size={20} color={COLORS.textPrimary} />
             </TouchableOpacity>
-            <TouchableOpacity testID="notif-btn" style={styles.hIcon} onPress={() => router.push('/(tabs)/profile')}>
+            <TouchableOpacity testID="notif-btn" style={styles.hIcon} onPress={() => router.push('/notifications')}>
               <Ionicons name="notifications-outline" size={20} color={COLORS.textPrimary} />
               <View style={styles.notifDot} />
             </TouchableOpacity>
@@ -147,13 +165,7 @@ export default function HomeScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: SPACING.md }}>
           {QUICK_ACCESS.map((item) => (
-            <TouchableOpacity key={item.id} testID={`qa-${item.id}`} style={styles.qaCard} onPress={() => {
-              if (item.id === '1') router.push('/(tabs)/instamed');
-              else if (item.id === '2') router.push('/(tabs)/doctors');
-              else if (item.id === '5') router.push('/wallet');
-              else if (item.id === '6') router.push('/(tabs)/appointments');
-              else router.push('/(tabs)/categories');
-            }}>
+            <TouchableOpacity key={item.id} testID={`qa-${item.id}`} style={styles.qaCard} onPress={() => handleQuickAccess(item.id)}>
               <View style={[styles.qaIcon, { backgroundColor: item.color + '15' }]}>
                 <Ionicons name={item.icon as any} size={24} color={item.color} />
               </View>
@@ -161,6 +173,23 @@ export default function HomeScreen() {
             </TouchableOpacity>
           ))}
         </ScrollView>
+
+        {/* AskNursy AI Section */}
+        <TouchableOpacity testID="ask-nursy-home" style={styles.nursyCard} onPress={() => router.push('/chat')} activeOpacity={0.85}>
+          <View style={styles.nursyLeft}>
+            <View style={styles.nursyAvatar}>
+              <Ionicons name="chatbubble-ellipses" size={24} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.nursyTitle}>AskNursy AI</Text>
+              <Text style={styles.nursySub}>Your personal health assistant - Ask anything!</Text>
+            </View>
+          </View>
+          <View style={styles.nursyBadge}>
+            <Ionicons name="sparkles" size={14} color="#FFFFFF" />
+            <Text style={styles.nursyBadgeText}>AI</Text>
+          </View>
+        </TouchableOpacity>
 
         {/* Upcoming Appointments */}
         <View style={[styles.sectionRow, { marginTop: SPACING.md }]}>
@@ -181,8 +210,15 @@ export default function HomeScreen() {
               <Text style={styles.apptSpec}>{a.specialty}</Text>
               <Text style={styles.apptTime}>{a.date} - {a.time_slot}</Text>
             </View>
-            <View style={[styles.apptBadge, { backgroundColor: a.status === 'confirmed' ? '#10B98115' : '#EF444415' }]}>
-              <Text style={[styles.apptBadgeText, { color: a.status === 'confirmed' ? COLORS.success : COLORS.error }]}>{a.status}</Text>
+            <View style={{ alignItems: 'flex-end', gap: 6 }}>
+              <View style={[styles.apptBadge, { backgroundColor: a.status === 'confirmed' ? '#10B98115' : '#EF444415' }]}>
+                <Text style={[styles.apptBadgeText, { color: a.status === 'confirmed' ? COLORS.success : COLORS.error }]}>{a.status}</Text>
+              </View>
+              {a.status === 'confirmed' && (
+                <TouchableOpacity onPress={() => router.push({ pathname: '/video-consultation', params: { doctorName: a.doctor_name, specialty: a.specialty } })}>
+                  <View style={styles.videoCallMini}><Ionicons name="videocam" size={14} color={COLORS.brandPrimary} /></View>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         ))}
@@ -193,28 +229,66 @@ export default function HomeScreen() {
           <TouchableOpacity onPress={() => router.push('/(tabs)/categories')}><Text style={styles.viewAll}>View All</Text></TouchableOpacity>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: SPACING.md, marginBottom: 8 }}>
-          {categories.map((cat) => (
+          {categories.map((cat, idx) => (
             <TouchableOpacity key={cat} style={[styles.catChip, selectedCat === cat && styles.catChipActive]} onPress={() => setSelectedCat(cat)}>
+              {cat !== 'All' && <Ionicons name={(MED_ICONS[cat] || 'medical') as any} size={14} color={selectedCat === cat ? '#FFFFFF' : CAT_COLORS[idx % CAT_COLORS.length]} />}
               <Text style={[styles.catChipText, selectedCat === cat && styles.catChipTextActive]}>{cat}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: SPACING.md }}>
-          {filteredMeds.slice(0, 8).map((med: any) => {
+        {/* Product Grid - Tata 1mg style */}
+        <View style={styles.prodGrid}>
+          {filteredMeds.slice(0, 6).map((med: any) => {
             const dp = (med.price * (1 - med.discount_percent / 100)).toFixed(2);
             return (
               <View key={med.id} style={styles.prodCard}>
                 <View style={styles.prodIcon}><Ionicons name={MED_ICONS[med.category] as any || 'medical'} size={28} color={COLORS.brandPrimary} /></View>
-                {med.discount_percent > 0 && <View style={styles.prodBadge}><Text style={styles.prodBadgeText}>{med.discount_percent}%</Text></View>}
+                {med.discount_percent > 0 && <View style={styles.prodBadge}><Text style={styles.prodBadgeText}>{med.discount_percent}% OFF</Text></View>}
                 <Text style={styles.prodName} numberOfLines={2}>{med.name}</Text>
-                <Text style={styles.prodGeneric}>{med.manufacturer}</Text>
+                <Text style={styles.prodGeneric} numberOfLines={1}>{med.manufacturer}</Text>
                 <View style={styles.prodPriceRow}>
                   <Text style={styles.prodPrice}>${dp}</Text>
                   {med.discount_percent > 0 && <Text style={styles.prodOld}>${med.price.toFixed(2)}</Text>}
                 </View>
+                {med.requires_prescription && (
+                  <View style={styles.rxTag}><Text style={styles.rxTagText}>Rx</Text></View>
+                )}
               </View>
             );
           })}
+        </View>
+        {filteredMeds.length > 6 && (
+          <TouchableOpacity style={styles.viewMoreBtn} onPress={() => router.push('/(tabs)/instamed')}>
+            <Text style={styles.viewMoreText}>View More Products</Text>
+            <Ionicons name="arrow-forward" size={16} color={COLORS.brandPrimary} />
+          </TouchableOpacity>
+        )}
+
+        {/* New Features Row */}
+        <View style={[styles.sectionRow, { marginTop: SPACING.md }]}>
+          <Text style={styles.sectionTitle}>Services</Text>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: SPACING.md }}>
+          <TouchableOpacity style={styles.serviceCard} onPress={() => router.push('/prescription-scan')}>
+            <View style={[styles.serviceIcon, { backgroundColor: '#7C3AED15' }]}><Ionicons name="camera" size={24} color="#7C3AED" /></View>
+            <Text style={styles.serviceTitle}>Scan Rx</Text>
+            <Text style={styles.serviceSub}>Upload prescription</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.serviceCard} onPress={() => router.push('/medicine-reminders')}>
+            <View style={[styles.serviceIcon, { backgroundColor: '#F59E0B15' }]}><Ionicons name="alarm" size={24} color="#F59E0B" /></View>
+            <Text style={styles.serviceTitle}>Reminders</Text>
+            <Text style={styles.serviceSub}>Never miss a dose</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.serviceCard} onPress={() => router.push({ pathname: '/video-consultation', params: { doctorName: 'Choose Doctor', specialty: 'General' } })}>
+            <View style={[styles.serviceIcon, { backgroundColor: '#10B98115' }]}><Ionicons name="videocam" size={24} color="#10B981" /></View>
+            <Text style={styles.serviceTitle}>Video Call</Text>
+            <Text style={styles.serviceSub}>Consult online</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.serviceCard} onPress={() => router.push('/notifications')}>
+            <View style={[styles.serviceIcon, { backgroundColor: '#EF444415' }]}><Ionicons name="notifications" size={24} color="#EF4444" /></View>
+            <Text style={styles.serviceTitle}>Alerts</Text>
+            <Text style={styles.serviceSub}>Stay updated</Text>
+          </TouchableOpacity>
         </ScrollView>
 
         {/* Health Tips */}
@@ -262,9 +336,18 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: SPACING.md, marginBottom: 8 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: COLORS.textPrimary },
   viewAll: { fontSize: 13, color: COLORS.brandPrimary, fontWeight: '600' },
-  qaCard: { width: 80, alignItems: 'center', marginRight: 12 },
-  qaIcon: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  qaLabel: { fontSize: 11, fontWeight: '600', color: COLORS.textPrimary, textAlign: 'center' },
+  qaCard: { width: 76, alignItems: 'center', marginRight: 10 },
+  qaIcon: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  qaLabel: { fontSize: 10, fontWeight: '600', color: COLORS.textPrimary, textAlign: 'center' },
+  // AskNursy
+  nursyCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#6D28D9', borderRadius: 16, padding: 16, marginHorizontal: SPACING.md, marginTop: SPACING.md },
+  nursyLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  nursyAvatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  nursyTitle: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },
+  nursySub: { fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 2 },
+  nursyBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, gap: 4 },
+  nursyBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  // Appointments
   emptyCard: { backgroundColor: COLORS.backgroundSecondary, borderRadius: 14, padding: 20, marginHorizontal: SPACING.md, alignItems: 'center', marginBottom: 8 },
   emptyText: { fontSize: 14, fontWeight: '600', color: COLORS.textPrimary, marginTop: 6 },
   emptySub: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
@@ -275,19 +358,33 @@ const styles = StyleSheet.create({
   apptTime: { fontSize: 11, color: COLORS.brandPrimary, fontWeight: '600', marginTop: 2 },
   apptBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   apptBadgeText: { fontSize: 10, fontWeight: '700', textTransform: 'capitalize' },
-  catChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: COLORS.backgroundSecondary, marginRight: 8 },
+  videoCallMini: { width: 28, height: 28, borderRadius: 8, backgroundColor: COLORS.brandPrimary + '15', alignItems: 'center', justifyContent: 'center' },
+  // Categories
+  catChip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: COLORS.backgroundSecondary, marginRight: 8, gap: 5 },
   catChipActive: { backgroundColor: COLORS.brandPrimary },
   catChipText: { fontSize: 12, fontWeight: '600', color: COLORS.textSecondary },
   catChipTextActive: { color: '#FFF' },
-  prodCard: { width: 140, backgroundColor: COLORS.backgroundSecondary, borderRadius: 14, padding: 12, marginRight: 10, position: 'relative' },
-  prodIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: COLORS.backgroundTertiary, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 6 },
+  // Product Grid
+  prodGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: SPACING.md, gap: 8 },
+  prodCard: { width: '48%', backgroundColor: COLORS.backgroundSecondary, borderRadius: 14, padding: 12, position: 'relative', marginBottom: 4 },
+  prodIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: COLORS.backgroundTertiary, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 8 },
   prodBadge: { position: 'absolute', top: 8, right: 8, backgroundColor: COLORS.success, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
   prodBadgeText: { color: '#FFF', fontSize: 9, fontWeight: '700' },
-  prodName: { fontSize: 12, fontWeight: '600', color: COLORS.textPrimary, marginBottom: 2 },
+  prodName: { fontSize: 13, fontWeight: '600', color: COLORS.textPrimary, marginBottom: 2 },
   prodGeneric: { fontSize: 10, color: COLORS.textSecondary },
-  prodPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  prodPrice: { fontSize: 14, fontWeight: '800', color: COLORS.brandPrimary },
+  prodPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
+  prodPrice: { fontSize: 15, fontWeight: '800', color: COLORS.brandPrimary },
   prodOld: { fontSize: 10, color: COLORS.textTertiary, textDecorationLine: 'line-through' },
+  rxTag: { position: 'absolute', top: 8, left: 8, backgroundColor: '#F59E0B15', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  rxTagText: { fontSize: 9, fontWeight: '700', color: '#F59E0B' },
+  viewMoreBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, marginHorizontal: SPACING.md },
+  viewMoreText: { fontSize: 13, fontWeight: '600', color: COLORS.brandPrimary },
+  // Services
+  serviceCard: { width: 110, backgroundColor: COLORS.backgroundSecondary, borderRadius: 16, padding: 14, marginRight: 10, alignItems: 'center' },
+  serviceIcon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  serviceTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textPrimary, textAlign: 'center' },
+  serviceSub: { fontSize: 10, color: COLORS.textSecondary, marginTop: 2, textAlign: 'center' },
+  // Tips
   tipCard: { width: 140, backgroundColor: COLORS.backgroundSecondary, borderRadius: 14, padding: 12, marginRight: 10 },
   tipIcon: { width: 38, height: 38, borderRadius: 10, backgroundColor: COLORS.backgroundTertiary, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   tipTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 2 },

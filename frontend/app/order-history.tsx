@@ -64,7 +64,17 @@ export default function OrderHistoryScreen() {
         <Text style={styles.deliveryType}>
           <Ionicons name={item.is_instamed ? 'flash' : 'bicycle'} size={12} color={COLORS.textSecondary} /> {item.delivery_type}
         </Text>
-        <Text style={styles.orderTotal}>${item.total?.toFixed(2)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <TouchableOpacity
+            testID={`track-order-${item.id}`}
+            style={styles.trackOrderBtn}
+            onPress={() => router.push({ pathname: '/order-tracking', params: { orderId: item.id } })}
+          >
+            <Ionicons name="location" size={12} color={COLORS.brandPrimary} />
+            <Text style={styles.trackOrderText}>Track</Text>
+          </TouchableOpacity>
+          <Text style={styles.orderTotal}>${item.total?.toFixed(2)}</Text>
+        </View>
       </View>
     </View>
   );
@@ -157,6 +167,8 @@ const styles = StyleSheet.create({
   orderFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTopWidth: 1, borderTopColor: COLORS.border },
   deliveryType: { fontSize: 12, color: COLORS.textSecondary },
   orderTotal: { fontSize: 16, fontWeight: '800', color: COLORS.brandPrimary },
+  trackOrderBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.brandPrimary + '15', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, gap: 4 },
+  trackOrderText: { fontSize: 11, fontWeight: '700', color: COLORS.brandPrimary },
   emptyState: { alignItems: 'center', marginTop: 60, padding: 20 },
   emptyTitle: { fontSize: 16, fontWeight: '600', color: COLORS.textPrimary, marginTop: 12 },
   emptySub: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },

@@ -470,24 +470,22 @@ async def get_chat_history(session_id: str = "default"):
 @api_router.get("/orders/{order_id}/tracking")
 async def get_order_tracking(order_id: str):
     order = await db.orders.find_one({"id": order_id}, {"_id": 0})
-    if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
-    import random
+    now = datetime.now(timezone.utc)
     steps = [
-        {"status": "confirmed", "label": "Order Confirmed", "time": order.get("created_at", ""), "done": True},
-        {"status": "packed", "label": "Order Packed", "time": "", "done": random.choice([True, False])},
-        {"status": "shipped", "label": "Out for Delivery", "time": "", "done": False},
-        {"status": "delivered", "label": "Delivered", "time": "", "done": False},
+        {"label": "Order Confirmed", "done": True, "time": (now - timedelta(minutes=20)).isoformat()},
+        {"label": "Being Prepared", "done": True, "time": (now - timedelta(minutes=15)).isoformat()},
+        {"label": "Out for Delivery", "done": True, "time": (now - timedelta(minutes=8)).isoformat()},
+        {"label": "Arriving Soon", "done": False, "time": None},
+        {"label": "Delivered", "done": False, "time": None},
     ]
     driver = {
-        "name": "Rahul S.",
+        "name": "Raj Kumar",
+        "vehicle": "Honda Activa - MH02AB1234",
         "phone": "+91 98765 43210",
-        "vehicle": "Bike - KA01 MH 4567",
-        "lat": 12.9716 + random.uniform(-0.01, 0.01),
-        "lng": 77.5946 + random.uniform(-0.01, 0.01),
-        "eta_minutes": random.randint(10, 45),
+        "eta_minutes": random.randint(8, 25),
     }
-    return {"order_id": order_id, "steps": steps, "driver": driver, "is_instamed": order.get("is_instamed", False)}
+    is_instamed = order.get("is_instamed", False) if order else False
+    return {"order_id": order_id, "steps": steps, "driver": driver, "is_instamed": is_instamed}
 
 # ---- SOS / Emergency ----
 
@@ -608,6 +606,39 @@ async def get_instamed_categories():
         count = await db.medicines.count_documents({"category": c})
         cat_list.append({"name": c, "count": count, "icon": icons.get(c, "medical")})
     return cat_list
+
+# ---- Medicine Reminders ----
+
+class ReminderCreate(BaseModel):
+    user_id: str = "default_user"
+    medicine_name: str
+    dosage: str = ""
+    frequency: str = "Daily"
+    meal_timing: str = "After Meal"
+    time: str = "08:00"
+    enabled: bool = True
+
+@api_router.get("/reminders")
+async def get_reminders(user_id: str = "default_user"):
+    reminders = await db.reminders.find({"user_id": user_id}, {"_id": 0}).to_list(50)
+    return reminders
+
+@api_router.post("/reminders")
+async def create_reminder(reminder: ReminderCreate):
+    r_id = str(uuid.uuid4())
+    r_doc = {"id": r_id, **reminder.dict(), "created_at": datetime.now(timezone.utc).isoformat()}
+    await db.reminders.insert_one(r_doc)
+    return {k: v for k, v in r_doc.items() if k != "_id"}
+
+@api_router.put("/reminders/{reminder_id}/toggle")
+async def toggle_reminder(reminder_id: str, enabled: bool = True):
+    await db.reminders.update_one({"id": reminder_id}, {"$set": {"enabled": enabled}})
+    return {"message": "Reminder updated"}
+
+@api_router.delete("/reminders/{reminder_id}")
+async def delete_reminder(reminder_id: str):
+    await db.reminders.delete_one({"id": reminder_id})
+    return {"message": "Reminder deleted"}
 
 # ---- Seed Data ----
 

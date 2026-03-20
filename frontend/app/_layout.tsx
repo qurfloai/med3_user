@@ -18,6 +18,12 @@ export default function RootLayout() {
         <Stack.Screen name="wallet" />
         <Stack.Screen name="order-history" />
         <Stack.Screen name="addresses" />
+        <Stack.Screen name="order-tracking" />
+        <Stack.Screen name="medicine-reminders" />
+        <Stack.Screen name="prescription-scan" />
+        <Stack.Screen name="video-consultation" />
+        <Stack.Screen name="payment-checkout" />
+        <Stack.Screen name="notifications" />
       </Stack>
     </>
   );

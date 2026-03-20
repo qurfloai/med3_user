@@ -48,7 +48,7 @@ export default function CartScreen() {
   const placeOrder = async (isInstamed: boolean) => {
     setOrdering(true);
     try {
-      await fetch(`${BACKEND_URL}/api/orders`, {
+      const res = await fetch(`${BACKEND_URL}/api/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -59,8 +59,10 @@ export default function CartScreen() {
           is_instamed: isInstamed,
         }),
       });
+      const data = await res.json();
+      const orderTotal = isInstamed ? total + 3.99 : total;
       setCartItems([]);
-      router.push('/profile');
+      router.push({ pathname: '/payment-checkout', params: { amount: orderTotal.toFixed(2), orderId: data.id || 'demo' } });
     } catch (e) { console.log(e); }
     finally { setOrdering(false); }
   };

@@ -1,4 +1,4 @@
-# MedClone AI - Product Requirements Document v3
+# QureFlo - Product Requirements Document v4
 
 ## Overview
 Advanced medical clone app combining features from Netmeds, PharmEasy, and Practo with Flipkart-style InstaMed and WhatsApp-style doctor chat. Full-stack Expo React Native app with FastAPI backend, MongoDB, and Claude AI.
