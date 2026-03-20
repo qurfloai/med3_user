@@ -77,7 +77,10 @@ export default function ChatsScreen() {
     <TouchableOpacity
       testID={`chat-${item.id}`}
       style={styles.chatCard}
-      onPress={() => router.push({ pathname: '/chat', params: { conversationId: item.id, doctorName: item.doctor_name, doctorId: item.doctor_id } })}
+      onPress={() => {
+        const p = new URLSearchParams({ conversationId: item.id, doctorName: item.doctor_name, doctorId: item.doctor_id });
+        router.push(`/chat?${p.toString()}`);
+      }}
       activeOpacity={0.7}
     >
       <View style={styles.chatAvatar}>
