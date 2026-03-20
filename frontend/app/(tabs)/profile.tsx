@@ -6,15 +6,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, BACKEND_URL } from '../constants/theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, BACKEND_URL } from '../../constants/theme';
 
 const MENU_ITEMS = [
-  { id: 'orders', icon: 'receipt-outline', title: 'My Orders', color: '#7C3AED' },
-  { id: 'records', icon: 'document-text-outline', title: 'Health Records', color: '#10B981' },
-  { id: 'prescriptions', icon: 'clipboard-outline', title: 'Prescriptions', color: '#F59E0B' },
-  { id: 'addresses', icon: 'location-outline', title: 'Addresses', color: '#EF4444' },
-  { id: 'payments', icon: 'card-outline', title: 'Payment Methods', color: '#3B82F6' },
-  { id: 'help', icon: 'help-circle-outline', title: 'Help & Support', color: '#6B7280' },
+  { id: 'orders', icon: 'receipt-outline', title: 'Order History', color: '#7C3AED', route: '/order-history' },
+  { id: 'wallet', icon: 'wallet-outline', title: 'My Wallet', color: '#10B981', route: '/wallet' },
+  { id: 'addresses', icon: 'location-outline', title: 'My Addresses', color: '#EF4444', route: '/addresses' },
+  { id: 'records', icon: 'document-text-outline', title: 'Health Records', color: '#3B82F6', route: '' },
+  { id: 'prescriptions', icon: 'clipboard-outline', title: 'Prescriptions', color: '#F59E0B', route: '' },
+  { id: 'help', icon: 'help-circle-outline', title: 'Help & Support', color: '#6B7280', route: '' },
+  { id: 'logout', icon: 'log-out-outline', title: 'Logout', color: '#EF4444', route: 'logout' },
 ];
 
 export default function ProfileScreen() {
@@ -24,12 +26,17 @@ export default function ProfileScreen() {
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [userName, setUserName] = useState('Guest User');
+  const [userEmail, setUserEmail] = useState('guest@medclone.ai');
 
   const fetchData = async () => {
     try {
+      const name = await AsyncStorage.getItem('user_name');
+      if (name) setUserName(name);
+      const userId = (await AsyncStorage.getItem('user_id')) || 'default_user';
       const [ordersRes, recordsRes] = await Promise.all([
-        fetch(`${BACKEND_URL}/api/orders?user_id=default_user`),
-        fetch(`${BACKEND_URL}/api/health-records?user_id=default_user`),
+        fetch(`${BACKEND_URL}/api/orders?user_id=${userId}`),
+        fetch(`${BACKEND_URL}/api/health-records?user_id=${userId}`),
       ]);
       setOrders(await ordersRes.json());
       setRecords(await recordsRes.json());
@@ -56,11 +63,11 @@ export default function ProfileScreen() {
         {/* Profile Card */}
         <View style={styles.profileCard}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>U</Text>
+            <Text style={styles.avatarText}>{userName.charAt(0).toUpperCase()}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.profileName}>Guest User</Text>
-            <Text style={styles.profileEmail}>guest@medclone.ai</Text>
+            <Text style={styles.profileName}>{userName}</Text>
+            <Text style={styles.profileEmail}>{userEmail}</Text>
           </View>
           <TouchableOpacity testID="edit-profile-btn" style={styles.editBtn}>
             <Ionicons name="create-outline" size={18} color={COLORS.brandPrimary} />
@@ -90,7 +97,15 @@ export default function ProfileScreen() {
               key={item.id}
               testID={`menu-${item.id}`}
               style={[styles.menuItem, i < MENU_ITEMS.length - 1 && styles.menuBorder]}
-              onPress={() => setActiveSection(activeSection === item.id ? null : item.id)}
+              onPress={async () => {
+                if (item.route === 'logout') {
+                  await AsyncStorage.clear();
+                  router.replace('/');
+                  return;
+                }
+                if (item.route) { router.push(item.route as any); return; }
+                setActiveSection(activeSection === item.id ? null : item.id);
+              }}
             >
               <View style={[styles.menuIcon, { backgroundColor: item.color + '15' }]}>
                 <Ionicons name={item.icon as any} size={20} color={item.color} />
