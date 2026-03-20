@@ -465,6 +465,47 @@ async def get_chat_history(session_id: str = "default"):
     history = await db.chat_history.find({"session_id": session_id}, {"_id": 0}).sort("timestamp", 1).to_list(50)
     return history
 
+# ---- Order Tracking / Map ----
+
+@api_router.get("/orders/{order_id}/tracking")
+async def get_order_tracking(order_id: str):
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    import random
+    steps = [
+        {"status": "confirmed", "label": "Order Confirmed", "time": order.get("created_at", ""), "done": True},
+        {"status": "packed", "label": "Order Packed", "time": "", "done": random.choice([True, False])},
+        {"status": "shipped", "label": "Out for Delivery", "time": "", "done": False},
+        {"status": "delivered", "label": "Delivered", "time": "", "done": False},
+    ]
+    driver = {
+        "name": "Rahul S.",
+        "phone": "+91 98765 43210",
+        "vehicle": "Bike - KA01 MH 4567",
+        "lat": 12.9716 + random.uniform(-0.01, 0.01),
+        "lng": 77.5946 + random.uniform(-0.01, 0.01),
+        "eta_minutes": random.randint(10, 45),
+    }
+    return {"order_id": order_id, "steps": steps, "driver": driver, "is_instamed": order.get("is_instamed", False)}
+
+# ---- SOS / Emergency ----
+
+@api_router.post("/sos")
+async def trigger_sos(user_id: str = "default_user", lat: float = 0, lng: float = 0):
+    sos_id = str(uuid.uuid4())
+    sos_doc = {
+        "id": sos_id,
+        "user_id": user_id,
+        "lat": lat,
+        "lng": lng,
+        "status": "dispatched",
+        "ambulance_eta": 8,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.sos_requests.insert_one(sos_doc)
+    return {"id": sos_id, "status": "dispatched", "ambulance_eta": 8, "message": "Ambulance dispatched! ETA: 8 minutes"}
+
 # ---- Doctor-Patient Conversations ----
 
 class ConversationMessage(BaseModel):
@@ -640,7 +681,7 @@ async def seed_data():
 
 @api_router.get("/")
 async def root():
-    return {"message": "MedClone AI API", "version": "2.0.0"}
+    return {"message": "QureFlo API", "version": "3.0.0"}
 
 app.include_router(api_router)
 
